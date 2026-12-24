@@ -2,6 +2,8 @@ import itertools
 import os
 import re
 import tempfile
+import weakref
+from pathlib import Path
 from operator import itemgetter
 
 import numpy as np
@@ -1628,6 +1630,7 @@ class PDBComplex:
                 create_folder_if_not_exists(self.output_path)
                 self.sourcefiles['pdbcomplex'] = pdbpath_fixed
                 self.corrected_pdb = re.sub(r'[^\x00-\x7F]+', ' ', self.corrected_pdb)  # Strip non-unicode chars
+                weakref.finalize(self, Path(pdbpath_fixed).unlink, missing_ok=True)
                 if not config.NOFIXFILE:  # Only write to file if this option is not activated
                     with open(pdbpath_fixed, 'w') as f:
                         f.write(self.corrected_pdb)
